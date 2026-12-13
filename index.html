@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Muscle Meals</title>
+  <meta name="description" content="A dashboard for planning meals around a daily protein goal, with optional carb and fat tracking.">
+  <meta name="author" content="Natalie Lopresti">
+
+  <!--
+  AI Use Disclosure:
+  Tool(s): Claude (Anthropic)
+  Purpose: Generated all functional code for the design. Built features such as the protein calculator, streak system, recommendations, and popups after specifically prompted to do so. Also inputted all filled-in information such as foods, protein amounts, recipes, etc. It then tested sizes on mobile and desktop, and checked the contrast for color blindness. 
+
+  Human Role: Came up with the original concept and design and thought of the name and logo. Prompted for specific features such as: ability to track other macros, not just protein; a calendar with weekly and monthly views; opening up as a dashboard; and rearranged the layout of the dashboard. I also came up with the streak system, planning meals options, and a recipes section. Any design choices made by Claude were tweaked and tested and changed by me plenty of times. I also tweaked all errors in the design I found, checked for usability, and required the language to be simplified for beginners. I also made all the visual design choices, such as picking the color scheme and fonts. I also ran everything through the validator and fixed the errors. 
+  -->
+
+   <!-- Bootstrap v5.3.8 -->
+   <!-- LOAD BOOTSTRAP CSS - DO NOT DELETE -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+   <!-- END LOADING BOOTSTRAP CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;family=Rubik:wght@800&amp;display=swap">
+   <!-- Custom styles - add your own CSS to this stylesheet -->
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== Top bar (same on every page) ===== -->
+  <header class="topbar">
+    <div class="container d-flex justify-content-between align-items-center gap-3">
+      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-35 16 16)"><rect x="9" y="14" width="14" height="4" rx="1.5" class="bar"/><rect x="5.5" y="8" width="5" height="16" rx="2.2"/><rect x="21.5" y="8" width="5" height="16" rx="2.2"/><rect x="2" y="11" width="4" height="10" rx="1.8"/><rect x="26" y="11" width="4" height="10" rx="1.8"/></g></svg>Muscle Meals</a>
+      <nav aria-label="Main navigation">
+        <ul class="top-nav">
+          <li><a href="index.html" aria-current="page">Dashboard</a></li>
+          <li><a href="calendar.html">Calendar</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container dashboard">
+
+    <!-- ===== Dashboard header + week picker ===== -->
+    <div class="dash-head">
+      <div>
+        <p id="selectedDateLabel" class="dash-date">Today</p>
+        <div class="d-flex align-items-center gap-3">
+          <h1>Dashboard</h1>
+          <!-- Streak: days in a row hitting the protein goal -->
+          <p id="streakBadge" class="streak-badge" title="Days in a row you hit your protein goal">
+            <svg id="streakFire" class="streak-fire" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1 5.3-2.6 7.2C7.8 11 6.5 12.6 6.5 15A5.5 5.5 0 0 0 12 20.5 5.5 5.5 0 0 0 17.5 15c0-2.2-1-4-2.2-5.4-.3 1.4-1 2.5-2.1 3.1.4-3.7-.3-7.6-1.2-10.7Z"/><path class="flame-core" d="M12 20.5a3 3 0 0 1-3-3c0-1.6 1.2-2.6 2-3.8.3 1 .9 1.6 1.7 2 .3-.8.4-1.7.3-2.6 1.2 1 2 2.4 2 4.4a3 3 0 0 1-3 3Z"/></svg><span id="streakCount">0</span><span class="visually-hidden"> day streak</span>
+          </p>
+        </div>
+        <p id="streakNote" class="streak-note small mb-0"></p>
+      </div>
+      <div class="week-nav">
+        <button type="button" id="prevWeekBtn" class="arrow-btn" aria-label="Previous week">&larr;</button>
+        <div id="dayPicker" class="day-picker" role="group" aria-label="Choose a day"></div>
+        <button type="button" id="nextWeekBtn" class="arrow-btn" aria-label="Next week">&rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== Dashboard tiles =====
+         Big screens: two columns that stack their own tiles (no gaps).
+         Phones: one column, in the order set by the o-1 ... o-6 classes. -->
+    <div class="dash-grid">
+      <div class="dash-col">
+        <!-- Meals + protein progress -->
+        <section class="card-tile tile-charcoal o-1" aria-labelledby="mealsTitle">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="mealsTitle" class="tile-heading mb-0">Meals <span id="dayHeading">today</span></h2>
+            <div class="d-flex gap-2">
+              <button type="button" id="copyDayBtn" class="btn btn-pill btn-outline-light-soft btn-sm">Copy to whole week</button>
+              <button type="button" id="clearDayBtn" class="btn btn-pill btn-outline-light-soft btn-sm">Clear day</button>
+            </div>
+          </div>
+
+          <!-- Protein progress -->
+          <div class="protein-box mb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+              <p class="big-number light mb-0"><span id="proteinTotal">0</span><span id="proteinOf" class="big-of"></span></p>
+              <p id="dayStatus" class="day-status mb-0" aria-live="polite">Set your goal to track progress.</p>
+            </div>
+            <!-- Bootstrap stacked progress: solid = eaten, light = still planned -->
+            <div class="progress-stacked protein-progress" id="dayProgress">
+              <div class="progress" id="eatenProgress" role="progressbar" aria-label="Protein eaten"
+                   aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar eaten-bar"></div>
+              </div>
+              <div class="progress" id="plannedProgress" role="progressbar" aria-label="Protein planned but not eaten yet"
+                   aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar planned-bar"></div>
+              </div>
+            </div>
+            <p id="planNote" class="plan-note"></p>
+          </div>
+
+          <!-- Meal list starts closed; the toggle shows how many meals there are -->
+          <button type="button" id="mealsToggle" class="meals-toggle" data-bs-toggle="collapse" data-bs-target="#mealsCollapse"
+                  aria-expanded="false" aria-controls="mealsCollapse">
+            <span id="mealsCount">Meals</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+          <div class="collapse" id="mealsCollapse">
+            <ul id="mealList" class="meal-list pt-2"></ul>
+          </div>
+          <p id="emptyMsg" class="empty-msg mb-0">Nothing planned yet. Add a food, or tap a quick-add button.</p>
+        </section>
+
+        <!-- Recommendations: foods that fit the protein still needed -->
+        <section id="recSection" class="card-tile tile-blush o-2" aria-labelledby="recTitle">
+          <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+            <h2 id="recTitle" class="tile-title mb-0">Recommended for <span id="recDay">today</span></h2>
+            <p id="recIntro" class="small mb-0 rec-intro" aria-live="polite"></p>
+          </div>
+          <ul id="recList" class="rec-list"></ul>
+          <a class="rec-more" href="recipes.html">Need meal ideas? See recipes &rarr;</a>
+        </section>
+
+        <div class="dash-pair">
+          <!-- Goal: set right here, updates as you type (no save button) -->
+          <section class="card-tile tile-pink o-4" aria-labelledby="goalTitle">
+            <h2 id="goalTitle" class="tile-title">Your daily goals</h2>
+
+            <fieldset>
+              <legend class="small mb-2">What are you training for?</legend>
+              <div class="goal-seg">
+                <input type="radio" class="btn-check" name="goal" id="goalMaintain" value="maintain">
+                <label class="seg-btn" for="goalMaintain">Stay fit</label>
+                <input type="radio" class="btn-check" name="goal" id="goalBuild" value="build">
+                <label class="seg-btn" for="goalBuild">Build muscle</label>
+                <input type="radio" class="btn-check" name="goal" id="goalCut" value="cut">
+                <label class="seg-btn" for="goalCut">Lose fat</label>
+              </div>
+            </fieldset>
+
+            <div class="weight-row">
+              <label for="weight">I weigh</label>
+              <input type="number" id="weight" class="form-control inline-input" min="23" max="700" step="1"
+                     inputmode="numeric" aria-describedby="targetNote">
+              <label for="unit" class="visually-hidden">Weight unit</label>
+              <select id="unit" class="form-select inline-select">
+                <option value="lb">lb</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+
+            <p class="big-number dark mb-1" aria-live="polite"><span id="targetValue">--</span><span class="big-of">grams of protein a day</span></p>
+            <p id="targetNote" class="small mb-2">Enter your weight to get a goal.</p>
+
+            <!-- Carb, fat and calorie goals: estimated from weight + goal, can be changed -->
+            <p id="estimateNote" class="small estimate-note mb-0"></p>
+            <button class="btn btn-link btn-sm more-toggle dark" type="button" data-bs-toggle="collapse" data-bs-target="#extraGoals"
+                    aria-expanded="false" aria-controls="extraGoals">Change</button>
+            <div class="collapse" id="extraGoals">
+              <p class="small mb-2 pt-1">Leave a box empty to use the estimate.</p>
+              <div class="d-flex gap-2">
+                <div>
+                  <label for="carbTarget" class="form-label small mb-1">Carbs (g a day)</label>
+                  <input type="number" id="carbTarget" class="form-control inline-input w-100" min="0" max="1000" step="1" inputmode="numeric">
+                </div>
+                <div>
+                  <label for="fatTarget" class="form-label small mb-1">Fat (g a day)</label>
+                  <input type="number" id="fatTarget" class="form-control inline-input w-100" min="0" max="500" step="1" inputmode="numeric">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Other numbers, kept small -->
+          <section class="card-tile tile-sage o-5" aria-labelledby="moreTitle">
+            <h2 id="moreTitle" class="tile-title">Also in your food <span class="day-ref" id="moreDay">today</span></h2>
+            <ul class="mini-stats">
+              <li>
+                <p class="ms-label">Calories <span>energy from food</span></p>
+                <p class="ms-value" id="calText">0</p>
+                <div class="progress mini-progress" id="calProgress" role="progressbar"
+                     aria-label="Calories toward your daily calorie estimate" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" id="calBar"></div>
+                </div>
+              </li>
+              <li>
+                <p class="ms-label">Carbs <span>your body&rsquo;s main fuel</span></p>
+                <p class="ms-value" id="carbText">0 g</p>
+                <div class="progress mini-progress" id="carbProgress" role="progressbar"
+                     aria-label="Carbs toward your carb goal" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" id="carbBar"></div>
+                </div>
+              </li>
+              <li>
+                <p class="ms-label">Fat <span>helps you stay full</span></p>
+                <p class="ms-value" id="fatText">0 g</p>
+                <div class="progress mini-progress" id="fatProgress" role="progressbar"
+                     aria-label="Fat toward your fat goal" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" id="fatBar"></div>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Streak + this week (wide on big screens) -->
+        <section class="card-tile tile-charcoal week-tile-card o-6" aria-labelledby="weekHeading">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="weekHeading" class="tile-title mb-0">This week</h2>
+            <a class="btn btn-pill btn-light-solid btn-sm" href="calendar.html">Open calendar &rarr;</a>
+          </div>
+          <ul id="weekGrid" class="week-grid"></ul>
+          <ul class="legend mt-3" aria-label="Color key">
+            <li><span class="swatch sw-hit" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="M2.6 6.3 5 8.6l4.4-5"></path></svg></span>Goal hit</li>
+            <li><span class="swatch sw-partial" aria-hidden="true"></span>Under goal</li>
+            <li><span class="swatch sw-planned" aria-hidden="true"></span>Planned</li>
+            <li><span class="swatch sw-empty" aria-hidden="true"></span>Empty</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="dash-col add-col">
+        <!-- Add food -->
+        <section class="card-tile tile-white o-3" aria-labelledby="addTitle">
+          <h2 id="addTitle" class="tile-heading">Add food</h2>
+
+          <form id="mealForm" novalidate>
+            <!-- Which day the food goes on (starts as the day you're looking at) -->
+            <div class="add-day-row mb-3">
+              <label for="addDate" class="form-label mb-0">Adding to</label>
+              <input type="date" id="addDate" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+              <label for="mealName" class="form-label">What are you eating?</label>
+              <input type="text" class="form-control" id="mealName" maxlength="60" required placeholder="e.g. Chicken rice bowl">
+            </div>
+            <div class="mb-2">
+              <label for="mealProtein" class="form-label">Protein (grams)</label>
+              <input type="number" class="form-control" id="mealProtein" min="0" max="300" step="1" inputmode="numeric" required aria-describedby="proteinHelp">
+              <p id="proteinHelp" class="form-text mb-0">Check the nutrition label, or look it up online.</p>
+            </div>
+
+            <button class="btn btn-link btn-sm more-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#moreNutrients"
+                    aria-expanded="false" aria-controls="moreNutrients">+ Add carbs &amp; fat (optional)</button>
+            <div class="collapse" id="moreNutrients">
+              <div class="row g-2 pt-1">
+                <div class="col-6">
+                  <label for="mealCarbs" class="form-label small">Carbs (grams)</label>
+                  <input type="number" class="form-control" id="mealCarbs" min="0" max="500" step="1" inputmode="numeric">
+                </div>
+                <div class="col-6">
+                  <label for="mealFat" class="form-label small">Fat (grams)</label>
+                  <input type="number" class="form-control" id="mealFat" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+              </div>
+            </div>
+
+            <!-- Planned or already eaten? (future days are always planned) -->
+            <div class="form-check form-switch eaten-switch mt-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="eatenSwitch" checked>
+              <label class="form-check-label" for="eatenSwitch">I already ate this</label>
+            </div>
+            <p id="futureNote" class="form-text mt-2 mb-0" hidden>That day hasn&rsquo;t happened yet, so food is added as a plan.</p>
+            <p id="mealError" class="text-danger small d-none mt-2 mb-0" role="alert">Add a name and how many grams of protein it has.</p>
+            <button type="submit" class="btn btn-pill btn-dark-solid w-100 mt-3">Add to <span id="addDayName">today</span></button>
+          </form>
+
+          <h3 class="quick-title">Or tap to add</h3>
+          <div class="quick-grid">
+              <button type="button" class="quick-btn" data-name="Chicken breast (4 oz)" data-protein="35" data-carbs="0" data-fat="4">Chicken breast <span>35 g</span></button>
+              <button type="button" class="quick-btn" data-name="Protein shake (1 scoop)" data-protein="24" data-carbs="3" data-fat="2">Protein shake <span>24 g</span></button>
+              <button type="button" class="quick-btn" data-name="Greek yogurt (1 cup, nonfat)" data-protein="23" data-carbs="9" data-fat="1">Greek yogurt <span>23 g</span></button>
+              <button type="button" class="quick-btn" data-name="Cottage cheese (1 cup)" data-protein="25" data-carbs="10" data-fat="5">Cottage cheese <span>25 g</span></button>
+              <button type="button" class="quick-btn" data-name="Salmon (4 oz)" data-protein="25" data-carbs="0" data-fat="12">Salmon <span>25 g</span></button>
+              <button type="button" class="quick-btn" data-name="Ground turkey (4 oz)" data-protein="22" data-carbs="0" data-fat="10">Ground turkey <span>22 g</span></button>
+              <button type="button" class="quick-btn" data-name="Eggs (2 large)" data-protein="12" data-carbs="1" data-fat="10">2 eggs <span>12 g</span></button>
+              <button type="button" class="quick-btn" data-name="Tuna (1 can)" data-protein="20" data-carbs="0" data-fat="1">Can of tuna <span>20 g</span></button>
+          </div>
+          <div class="collapse" id="moreFoods">
+            <div class="quick-grid quick-more">
+                <button type="button" class="quick-btn" data-name="Firm tofu (1 cup)" data-protein="22" data-carbs="4" data-fat="11">Tofu <span>22 g</span></button>
+                <button type="button" class="quick-btn" data-name="Protein bar" data-protein="20" data-carbs="22" data-fat="8">Protein bar <span>20 g</span></button>
+                <button type="button" class="quick-btn" data-name="Black beans (1 cup)" data-protein="15" data-carbs="41" data-fat="1">Black beans <span>15 g</span></button>
+                <button type="button" class="quick-btn" data-name="Peanut butter (2 tbsp)" data-protein="7" data-carbs="7" data-fat="16">Peanut butter <span>7 g</span></button>
+                <button type="button" class="quick-btn" data-name="White rice (1 cup cooked)" data-protein="4" data-carbs="45" data-fat="0">Rice <span>4 g</span></button>
+                <button type="button" class="quick-btn" data-name="Oatmeal (1 cup cooked)" data-protein="6" data-carbs="27" data-fat="3">Oatmeal <span>6 g</span></button>
+            </div>
+          </div>
+          <button class="btn btn-link btn-sm more-toggle mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#moreFoods"
+                  aria-expanded="false" aria-controls="moreFoods">+ More foods</button>
+          <p class="form-text mt-1 mb-0">Amounts are typical servings, so treat them as estimates.</p>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Undo bar: shows for a few seconds after copying or clearing meals -->
+  <div id="undoBar" class="undo-bar" role="status" hidden>
+    <span id="undoText"></span>
+    <button type="button" id="undoBtn" class="btn btn-pill btn-pink-solid btn-sm">Undo</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="mb-1">Muscle Meals &middot; Final project prototype &middot; Your plan is saved in this browser only.</p>
+      <p class="mb-0">Protein goals use a common guideline of 0.7&ndash;1 gram per pound of body weight. This is a planning tool, not medical or nutrition advice.</p>
+    </div>
+  </footer>
+
+<!-- LOAD BOOTSTRAP JAVASCRIPT - DO NOT DELETE -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<!-- END LOADING BOOTSTRAP JAVASCRIPT -->
+  <script src="js/data.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

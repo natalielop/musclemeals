@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar | Muscle Meals</title>
+  <meta name="description" content="A week and month calendar where you plan meals, log what you ate, and see how each day went against your protein goal.">
+  <meta name="author" content="Natalie Lopresti">
+
+  <!-- AI Use Disclosure: see the comment in the head of index.html -->
+
+   <!-- Bootstrap v5.3.8 -->
+   <!-- LOAD BOOTSTRAP CSS - DO NOT DELETE -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+   <!-- END LOADING BOOTSTRAP CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;family=Rubik:wght@800&amp;display=swap">
+   <!-- Custom styles - add your own CSS to this stylesheet -->
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== Top bar (same on every page) ===== -->
+  <header class="topbar">
+    <div class="container d-flex justify-content-between align-items-center gap-3">
+      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-35 16 16)"><rect x="9" y="14" width="14" height="4" rx="1.5" class="bar"/><rect x="5.5" y="8" width="5" height="16" rx="2.2"/><rect x="21.5" y="8" width="5" height="16" rx="2.2"/><rect x="2" y="11" width="4" height="10" rx="1.8"/><rect x="26" y="11" width="4" height="10" rx="1.8"/></g></svg>Muscle Meals</a>
+      <nav aria-label="Main navigation">
+        <ul class="top-nav">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="calendar.html" aria-current="page">Calendar</a></li>
+          <li><a href="recipes.html">Recipes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+
+    <div class="dash-head">
+      <div>
+        <p class="dash-date">Tap a day to plan what you&rsquo;ll eat or log what you ate. Tap it again to close.</p>
+        <h1>Calendar</h1>
+      </div>
+      <div class="view-toggle" role="group" aria-label="Calendar view">
+        <button type="button" class="view-btn" data-view="week" aria-pressed="false">Week</button>
+        <button type="button" class="view-btn" data-view="month" aria-pressed="true">Month</button>
+      </div>
+    </div>
+
+    <div id="calLayout" class="cal-layout">
+
+      <!-- ===== Month or week ===== -->
+      <section class="card-tile tile-charcoal" aria-labelledby="periodLabel">
+        <div class="cal-toolbar">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" id="prevBtn" class="arrow-btn" aria-label="Previous">&larr;</button>
+            <h2 id="periodLabel" class="period-label" aria-live="polite">Month</h2>
+            <button type="button" id="nextBtn" class="arrow-btn" aria-label="Next">&rarr;</button>
+          </div>
+          <button type="button" id="todayBtn" class="btn btn-pill btn-light-solid btn-sm">Today</button>
+        </div>
+
+        <p id="calSummary" class="cal-summary"></p>
+
+        <!-- Month view: a real table, since a calendar is rows and columns of data -->
+        <div id="monthView">
+          <table class="month-table">
+            <caption class="visually-hidden">Protein for each day of the month. Select a day to open it in the editor.</caption>
+            <thead>
+              <tr>
+                <th scope="col"><abbr title="Monday">Mon</abbr></th>
+                <th scope="col"><abbr title="Tuesday">Tue</abbr></th>
+                <th scope="col"><abbr title="Wednesday">Wed</abbr></th>
+                <th scope="col"><abbr title="Thursday">Thu</abbr></th>
+                <th scope="col"><abbr title="Friday">Fri</abbr></th>
+                <th scope="col"><abbr title="Saturday">Sat</abbr></th>
+                <th scope="col"><abbr title="Sunday">Sun</abbr></th>
+              </tr>
+            </thead>
+            <tbody id="monthBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Week view: one row per day, listing its foods -->
+        <div id="weekView" hidden>
+          <ul id="weekRows" class="week-rows"></ul>
+          <button type="button" id="repeatBtn" class="btn btn-pill btn-outline-light-soft btn-sm mt-3">Repeat last week&rsquo;s meals</button>
+        </div>
+
+        <ul class="legend mt-3" aria-label="Color key">
+          <li><span class="swatch sw-hit" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="M2.6 6.3 5 8.6l4.4-5"></path></svg></span>Hit goal</li>
+          <li><span class="swatch sw-partial" aria-hidden="true"></span>Under goal</li>
+          <li><span class="swatch sw-planned" aria-hidden="true"></span>Planned</li>
+          <li><span class="swatch sw-empty" aria-hidden="true"></span>Nothing yet</li>
+        </ul>
+      </section>
+
+      <!-- ===== Day editor: see and change the picked day ===== -->
+      <!-- Hidden until a day is tapped -->
+      <section id="editor" class="card-tile tile-white" aria-labelledby="dayTitle" hidden>
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <h2 id="dayTitle" class="tile-heading mb-0">Day</h2>
+          <button type="button" id="closeEditorBtn" class="btn btn-pill btn-outline-dark-soft btn-sm">Close</button>
+        </div>
+
+        <div class="plan-total">
+          <p class="big-number dark mb-2"><span id="dayProtein">0</span><span id="dayOf" class="big-of">g protein</span></p>
+          <div class="pd-bar" aria-hidden="true"><span id="dayBar"></span></div>
+          <p id="dayNote" class="small plan-note-light mb-0"></p>
+        </div>
+
+        <ul id="dayMeals" class="plan-meals"></ul>
+        <p id="dayEmpty" class="pd-none">Nothing here yet. Add food below.</p>
+
+        <h3 class="quick-title">Add food</h3>
+        <!-- Planned or already eaten? (future days are always planned) -->
+        <div class="form-check form-switch eaten-switch mb-2">
+          <input class="form-check-input" type="checkbox" role="switch" id="eatenSwitch" checked>
+          <label class="form-check-label" for="eatenSwitch">I already ate this</label>
+        </div>
+        <p id="futureNote" class="form-text mt-0 mb-2" hidden>This day is still ahead, so food is added as a plan.</p>
+
+        <div id="planQuick" class="quick-grid"></div>
+
+        <form id="planCustom" class="plan-custom" novalidate>
+          <div>
+            <label for="customName" class="form-label small mb-1">Something else</label>
+            <input id="customName" class="form-control" type="text" maxlength="60" placeholder="e.g. Steak burrito">
+          </div>
+          <div class="pc-grams">
+            <label for="customProtein" class="form-label small mb-1">Protein (g)</label>
+            <input id="customProtein" class="form-control" type="number" min="0" max="300" inputmode="numeric">
+          </div>
+          <button type="submit" class="btn btn-pill btn-dark-solid">Add</button>
+        </form>
+        <p id="customError" class="text-danger small d-none mt-2 mb-0" role="alert">Add a name and grams of protein.</p>
+
+        <div class="editor-shortcuts">
+          <button type="button" id="copyDayBtn" class="btn btn-pill btn-outline-dark-soft btn-sm">Copy to rest of week</button>
+          <button type="button" id="clearDayBtn" class="btn btn-pill btn-outline-dark-soft btn-sm">Clear day</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sample data controls -->
+    <section class="data-tools" aria-labelledby="dataTitle">
+      <h2 id="dataTitle" class="tile-title">Your data</h2>
+      <p class="small">The app starts with a sample plan so you can see how it works.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="sampleBtn" class="btn btn-pill btn-outline-light-soft btn-sm">Reset to sample plan</button>
+        <button type="button" id="clearAllBtn" class="btn btn-pill btn-outline-light-soft btn-sm">Clear all meals</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Undo bar (shared code expects it on every page) -->
+  <div id="undoBar" class="undo-bar" role="status" hidden>
+    <span id="undoText"></span>
+    <button type="button" id="undoBtn" class="btn btn-pill btn-pink-solid btn-sm">Undo</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="mb-1">Muscle Meals &middot; Final project prototype &middot; Your plan is saved in this browser only.</p>
+      <p class="mb-0">Protein goals use a common guideline of 0.7&ndash;1 gram per pound of body weight. This is a planning tool, not medical or nutrition advice.</p>
+    </div>
+  </footer>
+
+<!-- LOAD BOOTSTRAP JAVASCRIPT - DO NOT DELETE -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<!-- END LOADING BOOTSTRAP JAVASCRIPT -->
+  <script src="js/data.js"></script>
+  <script src="js/calendar.js"></script>
+</body>
+</html>

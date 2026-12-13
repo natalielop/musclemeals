@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recipes | Muscle Meals</title>
+  <meta name="description" content="Featured high-protein recipes for meal ideas, with protein per serving and one-tap adding to your plan.">
+  <meta name="author" content="Natalie Lopresti">
+
+  <!-- AI Use Disclosure: see the comment in the head of index.html -->
+
+   <!-- Bootstrap v5.3.8 -->
+   <!-- LOAD BOOTSTRAP CSS - DO NOT DELETE -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+   <!-- END LOADING BOOTSTRAP CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;family=Rubik:wght@800&amp;display=swap">
+   <!-- Custom styles - add your own CSS to this stylesheet -->
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== Top bar (same on every page) ===== -->
+  <header class="topbar">
+    <div class="container d-flex justify-content-between align-items-center gap-3">
+      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-35 16 16)"><rect x="9" y="14" width="14" height="4" rx="1.5" class="bar"/><rect x="5.5" y="8" width="5" height="16" rx="2.2"/><rect x="21.5" y="8" width="5" height="16" rx="2.2"/><rect x="2" y="11" width="4" height="10" rx="1.8"/><rect x="26" y="11" width="4" height="10" rx="1.8"/></g></svg>Muscle Meals</a>
+      <nav aria-label="Main navigation">
+        <ul class="top-nav">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="calendar.html">Calendar</a></li>
+          <li><a href="recipes.html" aria-current="page">Recipes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+
+    <div class="dash-head">
+      <div>
+        <p class="dash-date">High-protein ideas for when you don&rsquo;t know what to make</p>
+        <h1>Recipes</h1>
+      </div>
+      <!-- Filter by meal type -->
+      <div class="view-toggle" role="group" aria-label="Filter recipes">
+        <button type="button" class="view-btn" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="view-btn" data-filter="Breakfast" aria-pressed="false">Breakfast</button>
+        <button type="button" class="view-btn" data-filter="Main" aria-pressed="false">Lunch &amp; dinner</button>
+        <button type="button" class="view-btn" data-filter="Snack" aria-pressed="false">Snacks</button>
+        <button type="button" class="view-btn" data-filter="mine" aria-pressed="false">Mine</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-pill btn-pink-solid mb-3" data-bs-toggle="modal" data-bs-target="#newRecipeModal">+ Add your own recipe</button>
+
+    <!-- Recipe cards are built from the list in js/recipes.js -->
+    <ul id="recipeGrid" class="recipe-grid"></ul>
+
+    <p class="small recipe-note">Protein and calories are estimates per serving and depend on the brands and amounts you use.</p>
+
+  </main>
+
+  <!-- ===== Recipe details (Bootstrap modal) ===== -->
+  <div class="modal fade" id="recipeModal" tabindex="-1" role="dialog" aria-labelledby="recipeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content recipe-modal">
+        <div class="modal-header">
+          <div>
+            <p id="recipeKicker" class="recipe-kicker mb-1">Recipe</p>
+            <h2 class="modal-title" id="recipeTitle">Recipe</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <ul id="recipeStats" class="recipe-stats"></ul>
+          <div class="row g-4">
+            <div class="col-md-5">
+              <h3 class="recipe-h3">Ingredients</h3>
+              <ul id="recipeIngredients" class="recipe-ingredients"></ul>
+            </div>
+            <div class="col-md-7">
+              <h3 class="recipe-h3">Steps</h3>
+              <ol id="recipeSteps" class="recipe-steps"></ol>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="deleteRecipeBtn" class="btn btn-pill btn-outline-dark-soft btn-sm align-self-start" hidden>Delete this recipe</button>
+          <form id="addRecipeForm" class="add-recipe" novalidate>
+            <label for="recipeDate" class="form-label mb-0">Add 1 serving to</label>
+            <input type="date" id="recipeDate" class="form-control" required>
+            <button type="submit" class="btn btn-pill btn-dark-solid">Add to my day</button>
+          </form>
+          <p id="addedMsg" class="small mb-0 added-msg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Add your own recipe (Bootstrap modal) ===== -->
+  <div class="modal fade" id="newRecipeModal" tabindex="-1" role="dialog" aria-labelledby="newRecipeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content recipe-modal">
+        <form id="newRecipeForm" novalidate>
+          <div class="modal-header">
+            <h2 class="modal-title" id="newRecipeTitle">Add your own recipe</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label for="nrName" class="form-label">Recipe name</label>
+                <input id="nrName" class="form-control" type="text" maxlength="60" required placeholder="e.g. Mom's chicken pasta">
+              </div>
+              <div class="col-md-4">
+                <label for="nrType" class="form-label">Type</label>
+                <select id="nrType" class="form-select">
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Main" selected>Lunch &amp; dinner</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="nrProtein" class="form-label">Protein per serving (g)</label>
+                <input id="nrProtein" class="form-control" type="number" min="0" max="300" inputmode="numeric" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="nrServings" class="form-label">Servings</label>
+                <input id="nrServings" class="form-control" type="number" min="1" max="20" inputmode="numeric" value="1">
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="nrMinutes" class="form-label">Minutes</label>
+                <input id="nrMinutes" class="form-control" type="number" min="0" max="600" inputmode="numeric">
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="nrCalories" class="form-label">Calories <span class="optional-light">(optional)</span></label>
+                <input id="nrCalories" class="form-control" type="number" min="0" max="3000" inputmode="numeric">
+              </div>
+              <div class="col-12">
+                <label for="nrBlurb" class="form-label">Short description <span class="optional-light">(optional)</span></label>
+                <input id="nrBlurb" class="form-control" type="text" maxlength="90" placeholder="e.g. My go-to after leg day">
+              </div>
+              <div class="col-md-5">
+                <label for="nrIngredients" class="form-label">Ingredients</label>
+                <textarea id="nrIngredients" class="form-control" rows="6" aria-describedby="nrLinesHelp" placeholder="One per line"></textarea>
+              </div>
+              <div class="col-md-7">
+                <label for="nrSteps" class="form-label">Steps</label>
+                <textarea id="nrSteps" class="form-control" rows="6" aria-describedby="nrLinesHelp" placeholder="One per line"></textarea>
+              </div>
+              <div class="col-12">
+                <p id="nrLinesHelp" class="form-text mt-0 mb-0">Put each ingredient and each step on its own line.</p>
+                <p id="nrError" class="text-danger small d-none mb-0" role="alert">Add a recipe name and the grams of protein per serving.</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-pill btn-dark-solid">Save recipe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Undo bar (shared code expects it on every page) -->
+  <div id="undoBar" class="undo-bar" role="status" hidden>
+    <span id="undoText"></span>
+    <button type="button" id="undoBtn" class="btn btn-pill btn-pink-solid btn-sm">Undo</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="mb-1">Muscle Meals &middot; Final project prototype &middot; Your plan is saved in this browser only.</p>
+      <p class="mb-0">Protein goals use a common guideline of 0.7&ndash;1 gram per pound of body weight. This is a planning tool, not medical or nutrition advice.</p>
+    </div>
+  </footer>
+
+<!-- LOAD BOOTSTRAP JAVASCRIPT - DO NOT DELETE -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<!-- END LOADING BOOTSTRAP JAVASCRIPT -->
+  <script src="js/data.js"></script>
+  <script src="js/recipes.js"></script>
+</body>
+</html>

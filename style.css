@@ -1,0 +1,748 @@
+/* ADD YOUR CUSTOM CSS TO THIS FILE BELOW */
+
+/* =========================================================
+   Muscle Meals - custom styles
+   Look: dark background with rounded "bento" tiles in
+   white, soft pink, sage green and charcoal.
+
+   Organized: 1) Variables  2) Base  3) Buttons & pills
+   4) Top bar  5) Dashboard header  6) Tiles  7) Goal tile  8) Planner
+   9) Week view  10) Footer  10b) Calendar page  10c) Recipes  11) Responsive tweaks
+   ========================================================= */
+
+/* ---------- 1) Variables ---------- */
+:root {
+  --pp-page: #1a1b1e;        /* page background */
+  --pp-charcoal: #2e3035;    /* dark tiles */
+  --pp-charcoal-2: #3a3d43;  /* items inside dark tiles */
+  --pp-white: #ffffff;
+  --pp-light: #e6e7ea;       /* light grey: used instead of plain white for light tiles */
+  --pp-light-2: #d6d8dc;     /* fields on the light grey tiles */
+  --pp-pink: #bbaedf;        /* light purple: progress, "under goal" (variable name kept so the rest of the CSS still works) */
+  --pp-pink-soft: #e6e1f4;
+  --pp-sage: #ccd9a8;        /* soft yellow-green: "goal hit" (name kept so the rest of the CSS still works) */
+  --pp-sage-soft: #e7edd6;
+  --pp-ink: #17181b;         /* text on light tiles */
+  --pp-muted-dark: #575b63;  /* secondary text on light tiles */
+  --pp-muted-light: #a9adb6; /* secondary text on dark tiles */
+  --pp-radius: 28px;
+  --pp-radius-sm: 16px;
+  --pp-font: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- 2) Base ---------- */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--pp-font);
+  font-weight: 400;
+  color: #f2f2f4;
+  background: var(--pp-page);
+}
+
+h1, h2, h3 { color: inherit; font-weight: 400; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); margin-bottom: 0; }
+
+:focus-visible { outline: 3px solid var(--pp-pink); outline-offset: 3px; }
+
+
+/* ---------- 3) Buttons & pills ---------- */
+.btn-pill { border-radius: 999px; font-weight: 500; padding-left: 1.4rem; padding-right: 1.4rem; }
+
+
+.btn-dark-solid { background: var(--pp-ink); color: var(--pp-white); border: none; }
+.btn-dark-solid:hover, .btn-dark-solid:focus-visible { background: #34363c; color: var(--pp-white); }
+
+.btn-pink-solid { background: var(--pp-pink); color: var(--pp-ink); border: none; }
+.btn-pink-solid:hover, .btn-pink-solid:focus-visible { background: var(--pp-pink-soft); color: var(--pp-ink); }
+
+.btn-light-solid { background: var(--pp-light); color: var(--pp-ink); border: none; }
+.btn-light-solid:hover, .btn-light-solid:focus-visible { background: var(--pp-pink-soft); color: var(--pp-ink); }
+
+.btn-outline-light-soft { border: 1px solid #5a5e67; color: #e4e5e8; background: transparent; }
+.btn-outline-light-soft:hover, .btn-outline-light-soft:focus-visible { background: var(--pp-charcoal-2); color: var(--pp-white); }
+
+/* Delete buttons turn red while waiting for the second tap */
+.btn.is-armed, .btn.is-armed:hover { background: #e5484d; border-color: #e5484d; color: var(--pp-white); }
+
+/* ---------- 4) Top bar ---------- */
+.topbar { padding: 1.25rem 0 0; }
+.brand { white-space: nowrap; font-weight: 800; font-size: 1.4rem; color: var(--pp-white); text-decoration: none; display: flex; align-items: center;   font-family: "Rubik", var(--pp-font); letter-spacing: -0.01em; }
+.brand:hover { color: var(--pp-white); }
+.brand-logo { width: 1.7rem; height: 1.7rem; margin-right: 0.5rem; fill: var(--pp-pink); }
+.brand-logo .bar { fill: var(--pp-sage); }
+
+/* ---------- 5) Dashboard header ---------- */
+.dashboard { padding-top: 2rem; }
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.dash-head h1 { font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 300; margin: 0; }
+.dash-date { color: var(--pp-muted-light); margin-bottom: 0.25rem; }
+
+/* Dashboard layout.
+   Phones/tablets: one column; .dash-col and .dash-pair "disappear" (display: contents)
+   so the tiles can be put in order with o-1 ... o-6.
+   Big screens: two columns (2/3 + 1/3) that each stack their own tiles. */
+.dash-grid { display: flex; flex-direction: column; gap: 1rem; }
+.dash-col, .dash-pair { display: contents; }
+.o-1 { order: 1; } .o-2 { order: 2; } .o-3 { order: 3; }
+.o-4 { order: 4; } .o-5 { order: 5; } .o-6 { order: 6; }
+@media (min-width: 992px) {
+  .dash-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .dash-col { display: flex; flex-direction: column; gap: 1rem; }
+  .dash-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .dash-col > * { order: 0; } /* keep source order inside each column */
+  /* Add food stays in view while you scroll the left column */
+  .add-col { position: sticky; top: 1rem; }
+
+}
+
+/* ---------- 6) Tiles ---------- */
+.card-tile {
+  border-radius: var(--pp-radius);
+  padding: 1.6rem;
+}
+.tile-white { background: var(--pp-light); color: var(--pp-ink); }
+.tile-pink { background: var(--pp-pink); color: var(--pp-ink); }
+.tile-sage { background: var(--pp-sage); color: var(--pp-ink); }
+.card-tile[hidden] { display: none; }
+.tile-blush { background: var(--pp-pink-soft); color: var(--pp-ink); }
+.tile-charcoal { background: var(--pp-charcoal); color: #f2f2f4; }
+
+.tile-title { color: inherit; font-size: 1.15rem; font-weight: 400; margin-bottom: 0.75rem; }
+.tile-heading { font-size: 1.5rem; font-weight: 400; margin-bottom: 1rem; }
+.tile-sub { color: var(--pp-muted-light); }
+
+/* Big stat numbers, like "82 of 144 g" */
+.big-number {
+  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.big-of { font-size: 0.95rem; font-weight: 400; }
+.big-number.dark .big-of { color: #25272b; }
+.big-number.light .big-of { color: var(--pp-muted-light); }
+
+
+/* Form fields inside the light grey tiles */
+.tile-white .form-label { font-weight: 500; }
+.tile-white .form-control, .tile-white .form-select {
+  background-color: var(--pp-light-2);
+  border: 1px solid transparent;
+  border-radius: var(--pp-radius-sm);
+}
+.tile-white .form-control:focus, .tile-white .form-select:focus {
+  border-color: var(--pp-pink);
+  box-shadow: 0 0 0 0.2rem rgba(187, 174, 223, 0.5);
+  background-color: #f4f5f6;
+}
+.tile-white .form-text { color: var(--pp-muted-dark); }
+
+/* ---------- 7) Goal tile (set on the dashboard, updates live) ---------- */
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+.goal-seg {
+  display: flex;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  padding: 0.25rem;
+  gap: 0.2rem;
+  margin-bottom: 1rem;
+}
+.seg-btn {
+  flex: 1;
+  text-align: center;
+  border-radius: 999px;
+  padding: 0.45rem 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-btn:hover { background: rgba(255, 255, 255, 0.6); }
+.btn-check:checked + .seg-btn { background: var(--pp-ink); color: var(--pp-white); }
+.btn-check:focus-visible + .seg-btn { outline: 3px solid var(--pp-ink); outline-offset: 2px; }
+
+.weight-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+.weight-row label { white-space: nowrap; }
+.inline-input, .inline-select {
+  background-color: rgba(255, 255, 255, 0.7);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 500;
+  color: var(--pp-ink);
+}
+.inline-input { width: 5.5rem; }
+.inline-select { width: 4.6rem; }
+.inline-input:focus, .inline-select:focus {
+  background-color: #f4f5f6;
+  border-color: var(--pp-ink);
+  box-shadow: none;
+}
+
+/* ---------- 8) Planner ---------- */
+/* Week picker: arrows + 7 day buttons with dates */
+.week-nav { display: flex; align-items: center; gap: 0.4rem; }
+.arrow-btn {
+  border: none;
+  background: var(--pp-charcoal);
+  color: #e4e5e8;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.tile-charcoal .arrow-btn { background: var(--pp-charcoal-2); }
+.arrow-btn:hover, .tile-charcoal .arrow-btn:hover { background: var(--pp-light); color: var(--pp-ink); }
+
+.day-picker {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--pp-charcoal);
+  padding: 0.3rem;
+  border-radius: 999px;
+}
+.day-btn {
+  border: none;
+  background: transparent;
+  color: #c9ccd2;
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  line-height: 1.15;
+  min-width: 3rem;
+}
+.day-btn span { display: block; }
+.db-day { font-size: 0.8rem; color: var(--pp-muted-light); }
+.db-date { font-weight: 500; font-size: 1.05rem; }
+.day-btn:hover { background: var(--pp-charcoal-2); color: var(--pp-white); }
+.day-btn[aria-pressed="true"] { background: var(--pp-light); color: var(--pp-ink); }
+.day-btn[aria-pressed="true"] .db-day { color: var(--pp-muted-dark); }
+.day-btn.is-today .db-date { color: var(--pp-pink); }
+.day-btn.is-today[aria-pressed="true"] .db-date { color: var(--pp-ink); text-decoration: underline; text-decoration-color: var(--pp-pink); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+
+/* Stacked protein bar: solid = eaten, striped = planned */
+.protein-progress { height: 0.9rem; border-radius: 999px; background: #4a4d55; }
+.protein-progress .progress { height: 100%; background: transparent; transition: width 0.3s ease; }
+.protein-progress .eaten-bar { background: var(--pp-pink); }
+.protein-progress.is-complete .eaten-bar { background: var(--pp-sage); }
+.protein-progress .planned-bar {
+  background: repeating-linear-gradient(135deg, rgba(187, 174, 223, 0.7) 0 6px, rgba(187, 174, 223, 0.3) 6px 12px);
+}
+
+.day-status { font-weight: 500; }
+.plan-note { font-size: 0.85rem; color: var(--pp-muted-light); margin: 0.5rem 0 0; }
+.plan-note:empty { display: none; }
+
+/* Protein progress at the top of the meals tile */
+.protein-box { background: var(--pp-charcoal-2); border-radius: var(--pp-radius-sm); padding: 1rem 1.2rem; margin-bottom: 0.75rem; }
+.protein-box .big-number { font-size: clamp(2.2rem, 5vw, 2.8rem); }
+
+/* "+ Add carbs & fat" style toggles */
+.more-toggle { padding: 0; color: var(--pp-muted-dark); text-decoration: none; font-weight: 500; }
+.more-toggle:hover, .more-toggle:focus-visible { color: var(--pp-ink); text-decoration: underline; }
+.more-toggle.dark { color: #25272b; }
+.estimate-note { color: #25272b; font-weight: 500; }
+.estimate-note:empty { display: none; }
+
+/* Small "also in your food" stats */
+.day-ref { font-size: 0.9rem; opacity: 0.75; }
+.mini-stats { list-style: none; padding: 0; margin: 0; }
+.mini-stats li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.15rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(23, 24, 27, 0.15); }
+.mini-stats li:last-child { border-bottom: none; }
+.ms-label { margin: 0; font-weight: 500; }
+.ms-label span { display: block; font-weight: 400; font-size: 0.8rem; color: #46521f; }
+.ms-value { margin: 0; font-size: 1.5rem; font-weight: 300; }
+.mini-progress { grid-column: 1 / -1; height: 0.4rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
+.mini-progress .progress-bar { background: var(--pp-ink); border-radius: 999px; }
+
+/* Recommendations */
+.rec-intro { color: #3f2a73; }
+.rec-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.rec-card { background: rgba(255, 255, 255, 0.65); border-radius: var(--pp-radius-sm); padding: 0.9rem 1rem; display: flex; flex-direction: column; align-items: flex-start; }
+.rec-name { font-weight: 500; margin: 0; }
+.rec-grams { font-size: 1.4rem; font-weight: 300; margin: 0.1rem 0; }
+.rec-tag { font-size: 0.8rem; color: #3f2a73; font-weight: 500; margin: 0 0 0.7rem; }
+.rec-tag:empty { display: none; }
+.rec-grams { margin-bottom: 0.7rem; }
+.rec-card .btn { margin-top: auto; }
+.rec-more { display: inline-block; margin-top: 0.8rem; color: var(--pp-ink); font-weight: 500; }
+.rec-more:hover { color: #3f2a73; }
+@media (max-width: 575.98px) {
+  .rec-list { grid-template-columns: 1fr; }
+  .rec-card { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.75rem; }
+  .rec-card .btn { grid-row: 1 / 4; grid-column: 2; margin-top: 0; align-self: center; }
+}
+
+/* Check mark on goal-hit days (so color isn't the only signal) */
+.hit-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--pp-ink);
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+/* Drawn check (an SVG), so it's perfectly centered in the circle */
+.hit-check svg { width: 0.75rem; height: 0.75rem; fill: none; stroke: var(--pp-sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.swatch.sw-hit { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; line-height: 0; }
+.sw-hit svg { display: block;  width: 0.65rem; height: 0.65rem; fill: none; stroke: var(--pp-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; }
+.week-tile .hit-check { margin: 0.15rem 0 0; }
+
+
+/* Streak */
+/* Small streak badge next to "Dashboard" */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--pp-charcoal);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem 0.3rem 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+}
+.streak-badge[hidden] { display: none; }
+.streak-badge.is-zero .streak-fire { filter: grayscale(1); opacity: 0.5; }
+.streak-fire { width: 1.2rem; height: 1.2rem; fill: #ff8a4c; }
+.streak-fire .flame-core { fill: #ffd166; }
+.streak-fire[hidden] { display: none; }
+
+/* "Adding to" date picker */
+.add-day-row { display: flex; align-items: center; gap: 0.6rem; }
+.add-day-row label { white-space: nowrap; font-weight: 500; }
+.add-day-row .form-control { flex: 1; }
+.streak-note { color: var(--pp-muted-light); }
+.week-label { color: var(--pp-muted-light); }
+
+/* "5 meals" toggle that opens the meal list */
+.meals-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: none;
+  background: transparent;
+  color: #e4e5e8;
+  font-weight: 500;
+  padding: 0.6rem 0.4rem;
+  border-radius: 10px;
+}
+.meals-toggle:hover { background: var(--pp-charcoal-2); }
+.meals-toggle[hidden] { display: none; }
+.chevron {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.2s ease;
+}
+.meals-toggle[aria-expanded="true"] .chevron { transform: rotate(-135deg) translate(-2px, -2px); }
+
+/* Meal list inside the charcoal tile */
+.meal-list { list-style: none; padding: 0; margin: 0; }
+.meal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1.5px solid transparent;
+  background: var(--pp-charcoal-2);
+  border-radius: 12px;
+  padding: 0.4rem 0.4rem 0.4rem 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+/* Planned (not eaten yet): see-through with a dashed outline */
+.meal-item.is-planned { background: transparent; border: 1.5px dashed #5f636c; }
+.meal-item.is-planned .meal-name { color: #c9ccd2; }
+.meal-item.is-planned .meal-protein { background: transparent; color: var(--pp-pink); box-shadow: inset 0 0 0 1.5px var(--pp-pink); }
+
+/* Tap circle: eaten (filled check) or planned (empty dashed) */
+.eat-check {
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid var(--pp-sage);
+  background: var(--pp-sage);
+  color: var(--pp-ink);
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+}
+.eat-check { display: inline-flex; align-items: center; justify-content: center; }
+.eat-check svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: var(--pp-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.eat-check[aria-pressed="false"] { background: transparent; border: 2px dashed var(--pp-muted-light); }
+.eat-check:not(:disabled):hover { border-color: var(--pp-sage); border-style: solid; }
+.eat-check:disabled { opacity: 0.6; cursor: default; }
+
+/* "I already ate this" switch */
+.eaten-switch .form-check-input:checked { background-color: var(--pp-ink); border-color: var(--pp-ink); }
+.eaten-switch .form-check-input:focus { box-shadow: 0 0 0 0.2rem rgba(187, 174, 223, 0.5); border-color: var(--pp-pink); }
+.eaten-switch[hidden] { display: none; }
+.meal-name { flex: 1; }
+.meal-macros { display: block; font-size: 0.8rem; color: var(--pp-muted-light); }
+.meal-protein {
+  background: var(--pp-pink);
+  color: var(--pp-ink);
+  font-weight: 500;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  white-space: nowrap;
+}
+.remove-btn {
+  border: none;
+  background: transparent;
+  color: var(--pp-muted-light);
+  font-size: 1.3rem;
+  line-height: 1;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.remove-btn:hover, .remove-btn:focus-visible { background: var(--pp-light); color: var(--pp-ink); }
+
+.empty-msg { color: var(--pp-muted-light); margin-bottom: 1rem; }
+.remove-btn { width: 2rem; height: 2rem; font-size: 1.2rem; }
+
+/* Quick-add pills */
+.quick-title { font-size: 1rem; font-weight: 500; margin: 1.5rem 0 0.6rem; }
+/* Two per line, fully rounded bubbles. Text wraps inside instead of spilling out. */
+.quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+.quick-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  border: 1px solid #cdd0d5;
+  background: #f0f1f3;
+  color: var(--pp-ink);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  min-height: 36px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.quick-btn span { color: #553a94; font-weight: 600; flex-shrink: 0; white-space: nowrap; }
+.quick-more { padding-top: 0.3rem; }
+.quick-btn:hover, .quick-btn:focus-visible { background: var(--pp-pink-soft); border-color: var(--pp-pink); }
+
+/* ---------- 9) Week view ---------- */
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; margin: 0; font-size: 0.85rem; color: var(--pp-muted-light); }
+.legend li { display: flex; align-items: center; gap: 0.4rem; }
+.swatch { width: 0.9rem; height: 0.9rem; border-radius: 4px; display: inline-block; }
+.sw-hit { background: var(--pp-sage); }
+.sw-partial { background: var(--pp-pink); }
+.sw-empty { background: var(--pp-light); }
+.sw-planned { background: transparent; border: 1.5px dashed var(--pp-muted-light); }
+
+.week-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.week-tile {
+  width: 100%;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0.5rem 0.1rem;
+  text-align: center;
+  color: var(--pp-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  transition: transform 0.15s ease;
+}
+.week-tile.is-hit { background: var(--pp-sage); }
+.week-tile.is-partial { background: var(--pp-pink); }
+.week-tile.is-empty { background: var(--pp-light); }
+.week-tile.is-planned { background: transparent; color: #e4e5e8; border: 2px dashed #6b6f78; }
+.week-tile:hover, .week-tile:focus-visible { transform: translateY(-2px); }
+.week-tile.is-selected { border-color: var(--pp-white); box-shadow: 0 0 0 2px var(--pp-charcoal), 0 0 0 4px var(--pp-white); }
+.wt-name { font-size: 0.8rem; font-weight: 500; }
+.week-tile.is-today .wt-name { background: var(--pp-ink); color: var(--pp-white); border-radius: 999px; padding: 0 0.4rem; }
+.wt-total { font-size: 1rem; font-weight: 500; }
+
+/* Undo bar (bottom of the screen) */
+.undo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--pp-light);
+  color: var(--pp-ink);
+  padding: 0.6rem 0.6rem 0.6rem 1.25rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  font-weight: 500;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  white-space: nowrap;
+}
+#undoText { overflow: hidden; text-overflow: ellipsis; }
+.undo-bar[hidden] { display: none; }
+
+/* ---------- 10) Footer ---------- */
+.site-footer { color: var(--pp-muted-light); padding: 3rem 0 2rem; font-size: 0.85rem; }
+
+/* ---------- 10b) Calendar page ---------- */
+.top-nav { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0.3rem; background: var(--pp-charcoal); border-radius: 999px; }
+.top-nav a { display: block; color: #c9ccd2; text-decoration: none; padding: 0.4rem 1rem; border-radius: 999px; font-weight: 500; }
+.top-nav a:hover { background: var(--pp-charcoal-2); color: var(--pp-white); }
+.top-nav a[aria-current="page"] { background: var(--pp-light); color: var(--pp-ink); }
+
+
+.cal-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.period-label { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 400; margin: 0 0.5rem; }
+.cal-summary { color: var(--pp-muted-light); }
+
+/* Month grid */
+.month-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0.4rem; margin: 0 -0.4rem; width: calc(100% + 0.8rem); }
+.month-table th { font-weight: 400; font-size: 0.85rem; color: var(--pp-muted-light); text-align: center; padding-bottom: 0.25rem; }
+.month-table abbr[title] { text-decoration: none; cursor: default; }
+.month-table td { padding: 0; }
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 5.5rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--pp-radius-sm);
+  border: 2px solid transparent;
+  color: var(--pp-ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.cal-cell.is-hit { background: var(--pp-sage); }
+.cal-cell.is-partial { background: var(--pp-pink); }
+.cal-cell.is-planned { background: transparent; border: 2px dashed #6b6f78; color: #e4e5e8; }
+.cal-cell.is-planned:hover, .cal-cell.is-planned:focus-visible { color: var(--pp-white); }
+.cal-cell.is-empty { background: var(--pp-charcoal-2); color: var(--pp-muted-light); }
+.cal-cell.is-outside { opacity: 0.35; }
+
+.cal-cell:hover, .cal-cell:focus-visible { transform: translateY(-2px); color: var(--pp-ink); border-color: var(--pp-white); }
+.cal-cell.is-empty:hover { color: var(--pp-white); }
+.cal-date { font-weight: 500; }
+.cal-protein { font-size: 1.35rem; font-weight: 300; line-height: 1; align-self: flex-end; }
+.cal-protein small { font-size: 0.75rem; }
+
+/* Calendar page layout: month left, planner right (stacked on phones) */
+.cal-layout { display: flex; flex-direction: column; gap: 1rem; }
+.card-tile[hidden] { display: none; }
+@media (min-width: 992px) {
+  .cal-layout.has-editor { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+}
+
+/* Month / Week switch */
+.view-toggle { display: flex; gap: 0.25rem; background: var(--pp-charcoal); padding: 0.3rem; border-radius: 999px; }
+.view-btn { border: none; background: transparent; color: #c9ccd2; border-radius: 999px; padding: 0.45rem 1.3rem; font-weight: 500; }
+.view-btn:hover { background: var(--pp-charcoal-2); color: var(--pp-white); }
+.view-btn[aria-pressed="true"] { background: var(--pp-light); color: var(--pp-ink); }
+
+/* Calendar week view: one row per day */
+.week-rows { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.week-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  text-align: left;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font: inherit;
+  color: var(--pp-ink);
+}
+.week-row.is-hit { background: var(--pp-sage); }
+.week-row.is-partial { background: var(--pp-pink); }
+.week-row.is-planned { background: transparent; border: 2px dashed #6b6f78; color: #e4e5e8; }
+.week-row.is-empty { background: var(--pp-charcoal-2); color: var(--pp-muted-light); }
+.wr-day { font-weight: 600; }
+.wr-meals { grid-column: 1 / -1; font-size: 0.85rem; opacity: 0.85; line-height: 1.4; }
+.wr-p { font-weight: 500; white-space: nowrap; }
+
+/* Month cells are buttons: tap to pick a day */
+.cal-cell { width: 100%; font: inherit; text-align: left; height: 5rem; }
+/* Selected day: a dark gap plus a thick white ring, so it shows on every color */
+.cal-cell[aria-pressed="true"], .week-row[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--pp-charcoal), 0 0 0 7px var(--pp-white), 0 8px 20px rgba(0, 0, 0, 0.5);
+  transform: scale(1.04);
+  position: relative;
+  z-index: 1;
+}
+.week-row[aria-pressed="true"] { transform: scale(1.01); }
+/* Today: the date sits in a small dark pill (not a border, so it can't be mistaken for the selection) */
+.cal-cell.is-today .cal-date, .week-row.is-today .wr-day {
+  align-self: flex-start;
+  background: var(--pp-ink);
+  color: var(--pp-white);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+.week-row.is-today .wr-day { justify-self: start; }
+.arrow-btn.light { background: var(--pp-light-2); color: var(--pp-ink); }
+.arrow-btn.light:hover { background: var(--pp-ink); color: var(--pp-white); }
+
+/* Day planner (light tile) */
+.planner-range { color: var(--pp-muted-dark); font-size: 0.9rem; }
+.plan-total { background: #f4f5f6; border-radius: var(--pp-radius-sm); padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.plan-total .big-number { font-size: clamp(2.2rem, 5vw, 2.8rem); }
+.plan-note-light { color: var(--pp-muted-dark); margin-top: 0.5rem; }
+.pd-bar { height: 0.6rem; background: var(--pp-light-2); border-radius: 999px; overflow: hidden; }
+.pd-bar span { display: block; height: 100%; background: var(--pp-pink); border-radius: 999px; transition: width 0.3s ease; }
+.pd-bar.is-full span { background: var(--pp-sage); }
+
+.plan-meals { list-style: none; padding: 0; margin: 0; }
+.plan-meal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f4f5f6;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 0.55rem 0.4rem 0.55rem 1rem;
+  margin-bottom: 0.4rem;
+}
+.plan-meal.is-planned { background: transparent; border: 1.5px dashed #b4b8be; }
+.pm-name { flex: 1; min-width: 0; }
+.pm-tag { display: block; font-size: 0.8rem; color: var(--pp-muted-dark); }
+.pm-g { font-weight: 600; color: #553a94; white-space: nowrap; }
+.remove-btn.light { color: var(--pp-muted-dark); }
+.remove-btn.light:hover, .remove-btn.light:focus-visible { background: var(--pp-ink); color: var(--pp-white); }
+.pd-none { color: var(--pp-muted-dark); font-style: italic; }
+
+.plan-custom { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.plan-custom > div:first-child { flex: 1; }
+.plan-custom .pc-grams { width: 6.5rem; }
+.plan-custom .form-control { background: var(--pp-light-2); border: 1px solid transparent; border-radius: 12px; }
+.plan-custom .form-control:focus { background: #f4f5f6; border-color: var(--pp-pink); box-shadow: none; }
+.editor-shortcuts { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid #d6d8dc; margin-top: 1.25rem; padding-top: 1rem; }
+.plan-meal .eat-check[aria-pressed="false"] { border-color: #9aa0a8; }
+.btn-outline-dark-soft { border: 1px solid #9aa0a8; color: var(--pp-ink); background: transparent; }
+.btn-outline-dark-soft:hover, .btn-outline-dark-soft:focus-visible { background: var(--pp-ink); color: var(--pp-white); }
+
+.data-tools { margin-top: 2rem; color: var(--pp-muted-light); }
+.data-tools .tile-title { color: #f2f2f4; }
+
+/* ---------- 10c) Recipes page ---------- */
+.recipe-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.recipe-card { background: var(--pp-charcoal); border-radius: var(--pp-radius); overflow: hidden; display: flex; flex-direction: column; }
+.rc-top { padding: 1.1rem 1.3rem 1rem; color: var(--pp-ink); }
+.tone-pink { background: var(--pp-pink); }
+.tone-sage { background: var(--pp-sage); }
+.tone-charcoal { background: var(--pp-light); }
+.rc-type { font-size: 0.85rem; font-weight: 500; margin: 0 0 0.2rem; }
+.rc-protein { font-size: 2.6rem; font-weight: 300; line-height: 1; margin: 0; }
+.rc-protein span { font-size: 0.95rem; font-weight: 400; }
+.rc-body { padding: 1.1rem 1.3rem 1.3rem; display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+.rc-title { font-size: 1.25rem; font-weight: 500; margin: 0 0 0.3rem; }
+.rc-meta { font-size: 0.85rem; color: var(--pp-muted-light); margin: 0 0 0.6rem; }
+.rc-blurb { color: #d5d8dd; margin: 0 0 1rem; }
+.rc-body .btn { margin-top: auto; background: var(--pp-light); color: var(--pp-ink); }
+.rc-body .btn:hover, .rc-body .btn:focus-visible { background: var(--pp-pink); color: var(--pp-ink); }
+.recipe-note { color: var(--pp-muted-light); margin-top: 1.25rem; }
+.recipe-empty { grid-column: 1 / -1; color: var(--pp-muted-light); padding: 2rem 0; }
+.recipe-modal .form-label { font-weight: 500; }
+.recipe-modal .form-control, .recipe-modal .form-select { background-color: var(--pp-white); border: 1px solid #cdd0d5; border-radius: 12px; }
+.recipe-modal .form-control:focus, .recipe-modal .form-select:focus { border-color: var(--pp-pink); box-shadow: 0 0 0 0.2rem rgba(187, 174, 223, 0.5); }
+.optional-light { font-weight: 400; color: var(--pp-muted-dark); font-size: 0.85rem; }
+
+/* Recipe details pop-up */
+.recipe-modal { border: none; border-radius: var(--pp-radius); color: var(--pp-ink); background: var(--pp-light); }
+.recipe-modal .modal-header, .recipe-modal .modal-footer { border: none; padding: 1.5rem 1.5rem 0.5rem; }
+.recipe-modal .modal-body { padding: 0.5rem 1.5rem 1rem; }
+.recipe-modal .modal-footer { padding: 0.5rem 1.5rem 1.5rem; flex-direction: column; align-items: stretch; }
+.recipe-modal .modal-title { font-size: 1.7rem; font-weight: 400; }
+.recipe-kicker { font-size: 0.85rem; color: var(--pp-muted-dark); }
+.recipe-stats { list-style: none; padding: 0; margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.recipe-stats li { background: var(--pp-white); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.9rem; font-weight: 500; }
+.recipe-stats li:first-child { background: var(--pp-pink); }
+.recipe-h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.6rem; }
+.recipe-ingredients { padding-left: 1.1rem; margin: 0; }
+.recipe-ingredients li, .recipe-steps li { margin-bottom: 0.4rem; }
+.recipe-steps { padding-left: 1.3rem; margin: 0; }
+.add-recipe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.add-recipe .form-control { width: auto; background: var(--pp-light-2); border: 1px solid transparent; border-radius: 12px; }
+.added-msg { color: #6e4b0a; font-weight: 500; }
+.added-msg:empty { display: none; }
+.modal-backdrop.show { opacity: 0.7; }
+
+/* ---------- 11) Responsive tweaks ---------- */
+@media (max-width: 767.98px) {
+  .week-nav { width: 100%; }
+  .day-picker { flex: 1; justify-content: space-between; }
+  .day-btn { padding: 0.35rem 0; flex: 1; min-width: 0; }
+  .arrow-btn { width: 2.2rem; height: 2.2rem; }
+  /* 7 tiles are too tight on phones: wrap to 4 + 3 */
+  .cal-cell { height: 4.2rem; padding: 0.4rem; }
+  .cal-protein { font-size: 1rem; }
+}
+
+@media (max-width: 575.98px) {
+  .pill-word { display: none; }
+  .view-toggle { flex-wrap: wrap; border-radius: 22px; }
+  .view-btn { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+  /* Three tabs don't fit beside the logo on phones: give them their own row */
+  .topbar .container { flex-wrap: wrap; }
+  .topbar nav { width: 100%; }
+  .top-nav li { flex: 1; }
+  .top-nav a { text-align: center; }
+  .plan-custom { flex-wrap: wrap; }
+  .plan-custom > div:first-child { flex: 1 1 100%; }
+  .plan-custom .pc-grams { flex: 1; }
+  .meal-item { gap: 0.5rem; }
+  .card-tile { padding: 1.25rem; border-radius: 22px; }
+  .dashboard { padding-top: 1.25rem; }
+  .brand { font-size: 1.15rem; }
+  .top-nav a { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+  .month-table { border-spacing: 0.2rem; margin: 0 -0.2rem; width: calc(100% + 0.4rem); }
+  .cal-cell { height: 3.4rem; padding: 0.3rem; border-radius: 10px; }
+  .cal-date { font-size: 0.8rem; }
+  .cal-protein { font-size: 0.8rem; }
+  .cal-protein small { display: none; }
+  .cal-toolbar { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .progress-bar, .week-tile, .cal-cell { transition: none !important; }
+  .week-tile:hover, .cal-cell:hover { transform: none; }
+}
